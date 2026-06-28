@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Contact Form Plugin — Live Demo</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f8f8f6;
+    --surface: #ffffff;
+    --surface2: #f3f3f0;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --text: #1a1a18;
+    --text2: #5a5a56;
+    --text3: #9a9a94;
+    --blue-bg: #e6f1fb;
+    --blue-border: #b5d4f4;
+    --blue-text: #0c447c;
+    --blue-mid: #378add;
+    --green-bg: #eaf3de;
+    --green-border: #c0dd97;
+    --green-text: #3b6d11;
+    --red-bg: #faece7;
+    --red-border: #f0997b;
+    --red-text: #993c1d;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a18;
+      --surface: #242422;
+      --surface2: #2e2e2b;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.18);
+      --text: #f0f0ec;
+      --text2: #a0a09a;
+      --text3: #666660;
+      --blue-bg: #042c53;
+      --blue-border: #185fa5;
+      --blue-text: #85b7eb;
+      --green-bg: #173404;
+      --green-border: #3b6d11;
+      --green-text: #c0dd97;
+      --red-bg: #4a1b0c;
+      --red-border: #993c1d;
+      --red-text: #f0997b;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* Top bar */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .plugin-name { font-size: 15px; font-weight: 600; color: var(--text); }
+  .version-badge {
+    font-size: 11px; padding: 2px 8px;
+    background: var(--blue-bg); color: var(--blue-text);
+    border: 0.5px solid var(--blue-border);
+    border-radius: 99px;
+  }
+  .live-badge {
+    font-size: 11px; padding: 2px 10px;
+    background: var(--green-bg); color: var(--green-text);
+    border: 0.5px solid var(--green-border);
+    border-radius: 99px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #639922;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; } 50% { opacity: 0.4; }
+  }
+
+  /* Layout */
+  .main { max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; }
+
+  .intro { margin-bottom: 28px; }
+  .intro h1 { font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+  .intro p { font-size: 14px; color: var(--text2); line-height: 1.6; max-width: 640px; }
+
+  .panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 720px) {
+    .panels { grid-template-columns: 1fr; }
+    .topbar { padding: 12px 16px; }
+    .main { padding: 20px 16px 48px; }
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 10px 16px;
+    border-bottom: 0.5px solid var(--border);
+    background: var(--surface2);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .panel-dot.green { background: #639922; }
+  .panel-dot.blue { background: #378add; }
+  .panel-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.05em;
+    text-transform: uppercase; color: var(--text2);
+  }
+  .panel-body { padding: 20px; }
+
+  /* Form */
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 12px; color: var(--text2); margin-bottom: 5px; display: block; }
+  .form-input {
+    width: 100%; padding: 9px 11px; font-size: 13px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .form-input:focus {
+    outline: none;
+    border-color: var(--blue-mid);
+    box-shadow: 0 0 0 3px var(--blue-bg);
+  }
+  textarea.form-input { resize: vertical; min-height: 80px; line-height: 1.5; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .submit-btn {
+    width: 100%; padding: 10px;
+    font-size: 13px; font-weight: 600;
+    color: var(--blue-text);
+    background: var(--blue-bg);
+    border: 0.5px solid var(--blue-border);
+    border-radius: var(--radius-sm);
+    cursor: pointer; font-family: inherit;
+    margin-top: 6px;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .submit-btn:hover { background: var(--blue-border); }
+  .submit-btn:active { transform: scale(0.98); }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .honeypot { display: none !important; }
+
+  .security-strip {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 14px; padding-top: 14px;
+    border-top: 0.5px solid var(--border);
+  }
+  .sec-tag {
+    font-size: 11px; color: var(--text3);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .sec-tag svg { flex-shrink: 0; }
+
+  /* Admin panel */
+  .admin-bar {
+    display: flex; align-items: center;
+    justify-content: space-between; margin-bottom: 14px;
+  }
+  .sub-count { font-size: 12px; color: var(--text2); }
+  .reset-btn {
+    font-size: 11px; color: var(--text2);
+    background: none;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 4px 10px; cursor: pointer; font-family: inherit;
+    transition: background 0.15s;
+  }
+  .reset-btn:hover { background: var(--surface2); }
+
+  .sub-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .sub-card {
+    background: var(--surface2);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+  .sub-card.is-new {
+    border-color: var(--blue-mid);
+    background: var(--blue-bg);
+    animation: slideIn 0.35s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .sub-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .sub-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .sub-email { font-size: 12px; color: var(--blue-text); margin-top: 1px; }
+  .sub-subject { font-size: 12px; color: var(--text2); margin-top: 5px; font-weight: 500; }
+  .sub-msg {
+    font-size: 12px; color: var(--text3);
+    margin-top: 3px;
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .sub-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+  .sub-time { font-size: 11px; color: var(--text3); }
+  .del-btn {
+    font-size: 11px; color: var(--red-text);
+    background: none;
+    border: 0.5px solid var(--red-border);
+    border-radius: 4px;
+    padding: 2px 8px; cursor: pointer; font-family: inherit;
+    transition: background 0.15s;
+  }
+  .del-btn:hover { background: var(--red-bg); }
+
+  .empty-state {
+    text-align: center; padding: 40px 20px;
+    color: var(--text3); font-size: 13px; line-height: 1.7;
+  }
+  .empty-icon { font-size: 32px; margin-bottom: 10px; opacity: 0.4; }
+
+  /* Footer note */
+  .footnote {
+    margin-top: 32px; padding-top: 20px;
+    border-top: 0.5px solid var(--border);
+    font-size: 12px; color: var(--text3);
+    line-height: 1.7;
+  }
+  .footnote a { color: var(--blue-text); text-decoration: none; }
+  .footnote a:hover { text-decoration: underline; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    background: #2c2c2a; color: #f0f0ec;
+    font-size: 13px; font-family: inherit;
+    padding: 9px 20px; border-radius: 99px;
+    opacity: 0; transition: opacity 0.25s, transform 0.25s;
+    pointer-events: none; z-index: 100;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.success { background: #27500a; }
+  .toast.error { background: #712b13; }
+
+  /* Validation error */
+  .field-error { font-size: 11px; color: var(--red-text); margin-top: 4px; display: none; }
+  .form-input.invalid { border-color: var(--red-border); box-shadow: 0 0 0 3px var(--red-bg); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <span class="plugin-name">WP Contact Form</span>
+    <span class="version-badge">v1.1.0</span>
+  </div>
+  <span class="live-badge">
+    <span class="live-dot"></span>
+    interactive demo
+  </span>
+</header>
+
+<main class="main">
+  <div class="intro">
+    <h1>See it working</h1>
+    <p>Fill in the form on the left and hit send. Your submission appears instantly in the admin panel on the right — exactly as it would in a WordPress dashboard. You can delete entries individually or reset everything.</p>
+  </div>
+
+  <div class="panels">
+
+    <!-- Frontend panel -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-dot green"></div>
+        <span class="panel-label">Frontend — what your visitors see</span>
+      </div>
+      <div class="panel-body">
+        <div class="form-group">
+          <label class="form-label" for="f-name">Name</label>
+          <input class="form-input" id="f-name" type="text" placeholder="Your full name" autocomplete="name" />
+          <div class="field-error" id="err-name">Please enter your name.</div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="f-email">Email</label>
+            <input class="form-input" id="f-email" type="email" placeholder="you@example.com" autocomplete="email" />
+            <div class="field-error" id="err-email">Valid email required.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="f-phone">Phone <span style="color:var(--text3)">(optional)</span></label>
+            <input class="form-input" id="f-phone" type="tel" placeholder="+357 99 000000" autocomplete="tel" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="f-subject">Subject</label>
+          <input class="form-input" id="f-subject" type="text" placeholder="What is this about?" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="f-msg">Message</label>
+          <textarea class="form-input" id="f-msg" placeholder="Type your message here…"></textarea>
+          <div class="field-error" id="err-msg">Please write a message.</div>
+        </div>
+
+        <!-- Honeypot — hidden from real users, bots fill it -->
+        <input class="honeypot" type="text" id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <button class="submit-btn" id="submit-btn" onclick="handleSubmit()">Send message</button>
+
+        <div class="security-strip">
+          <span class="sec-tag">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Honeypot
+          </span>
+          <span class="sec-tag">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            WP Nonce
+          </span>
+          <span class="sec-tag">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            reCAPTCHA v3
+          </span>
+          <span class="sec-tag">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Rate limiting
+          </span>
+          <span class="sec-tag">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Sanitisation &amp; escaping
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin panel -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-dot blue"></div>
+        <span class="panel-label">Admin — submissions log</span>
+      </div>
+      <div class="panel-body">
+        <div class="admin-bar">
+          <span class="sub-count" id="sub-count">0 submissions</span>
+          <button class="reset-btn" onclick="resetAll()">Clear all</button>
+        </div>
+        <div class="sub-list" id="sub-list">
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            No submissions yet.<br>Fill the form and hit send.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footnote">
+    This is an interactive prototype. In production the form submits via <code>wp_ajax</code> / REST API with full WordPress nonce verification, reCAPTCHA v3 token validation, server-side rate limiting, and sanitised storage as a custom post type. Submissions persist in this browser session.
+    &nbsp;·&nbsp; Plugin by <a href="https://www.upwork.com" target="_blank" rel="noopener">Theocharis</a> &nbsp;·&nbsp; Built for WordPress 6.x · PHP 8.x
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var subs = [];
+  var idCounter = 1;
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function showToast(msg, type) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (type ? ' ' + type : '');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function () { t.className = 'toast'; }, 2400);
+  }
+
+  function setFieldError(inputId, errId, show) {
+    var inp = document.getElementById(inputId);
+    var err = document.getElementById(errId);
+    if (show) {
+      inp.classList.add('invalid');
+      err.style.display = 'block';
+    } else {
+      inp.classList.remove('invalid');
+      err.style.display = 'none';
+    }
+  }
+
+  function clearErrors() {
+    ['f-name','f-email','f-msg'].forEach(function(id) {
+      document.getElementById(id).classList.remove('invalid');
+    });
+    ['err-name','err-email','err-msg'].forEach(function(id) {
+      document.getElementById(id).style.display = 'none';
+    });
+  }
+
+  window.handleSubmit = function () {
+    clearErrors();
+
+    var name    = document.getElementById('f-name').value.trim();
+    var email   = document.getElementById('f-email').value.trim();
+    var phone   = document.getElementById('f-phone').value.trim();
+    var subject = document.getElementById('f-subject').value.trim();
+    var msg     = document.getElementById('f-msg').value.trim();
+    var hp      = document.getElementById('hp').value;
+
+    if (hp) {
+      showToast('Bot detected — submission blocked.', 'error');
+      return;
+    }
+
+    var valid = true;
+    if (!name)  { setFieldError('f-name',  'err-name',  true); valid = false; }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setFieldError('f-email', 'err-email', true); valid = false;
+    }
+    if (!msg)   { setFieldError('f-msg',   'err-msg',   true); valid = false; }
+    if (!valid) return;
+
+    var btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+
+    setTimeout(function () {
+      var entry = {
+        id:      idCounter++,
+        name:    name,
+        email:   email,
+        phone:   phone,
+        subject: subject || '(no subject)',
+        msg:     msg,
+        time:    new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+      subs.unshift(entry);
+      render(entry.id);
+
+      document.getElementById('f-name').value    = '';
+      document.getElementById('f-email').value   = '';
+      document.getElementById('f-phone').value   = '';
+      document.getElementById('f-subject').value = '';
+      document.getElementById('f-msg').value     = '';
+
+      btn.disabled = false;
+      btn.textContent = 'Send message';
+      showToast('Message sent!', 'success');
+    }, 420);
+  };
+
+  window.deleteEntry = function (id) {
+    subs = subs.filter(function (s) { return s.id !== id; });
+    render(null);
+    showToast('Submission deleted.');
+  };
+
+  window.resetAll = function () {
+    subs = [];
+    render(null);
+    showToast('All submissions cleared.');
+  };
+
+  function render(newId) {
+    var list = document.getElementById('sub-list');
+    var count = document.getElementById('sub-count');
+    count.textContent = subs.length + (subs.length === 1 ? ' submission' : ' submissions');
+
+    if (subs.length === 0) {
+      list.innerHTML =
+        '<div class="empty-state">' +
+        '<div class="empty-icon">📭</div>' +
+        'No submissions yet.<br>Fill the form and hit send.' +
+        '</div>';
+      return;
+    }
+
+    list.innerHTML = subs.map(function (s) {
+      return (
+        '<div class="sub-card' + (s.id === newId ? ' is-new' : '') + '">' +
+        '<div class="sub-top">' +
+        '<div>' +
+        '<div class="sub-name">' + esc(s.name) + '</div>' +
+        '<div class="sub-email">' + esc(s.email) + (s.phone ? ' · ' + esc(s.phone) : '') + '</div>' +
+        '</div>' +
+        '</div>' +
+        '<div class="sub-subject">' + esc(s.subject) + '</div>' +
+        '<div class="sub-msg">' + esc(s.msg) + '</div>' +
+        '<div class="sub-meta">' +
+        '<span class="sub-time">' + esc(s.time) + '</span>' +
+        '<button class="del-btn" onclick="deleteEntry(' + s.id + ')">Delete</button>' +
+        '</div>' +
+        '</div>'
+      );
+    }).join('');
+  }
+})();
+</script>
+</body>
+</html>
